@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#111214">
+    <title>Fight UI · Mobile preview</title>
+    <link rel="stylesheet" href="viewer.css">
+    <link rel="stylesheet" href="fight.css">
+    <link rel="stylesheet" href="coach.css">
+    <script defer src="fight.js"></script>
+    <script defer src="coach.js"></script>
+    <script defer src="viewer.js"></script>
+</head>
+<body>
+    <header>
+        <div class="brand">
+            <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" fill="currentColor">
+                <path d="M2 2l6 1 16 16-5 5L3 8zm28 0-1 6-8 8-5-5 8-8zM13 21l-5-5-3 3 2 2-4 4-2 1 5 5 1-2 4-4 2 2 3-3z"/>
+                <path d="M14 23l10-10 5 5-2 2-1-1-7 7 1 1-2 2-5-5z" fill="#121416"/>
+                <path d="M16 25l9-9 3 3-3 3 4 4 2 1-4 4-1-2-4-4-3 3z"/>
+            </svg>
+            <h1>Fight UI</h1>
+            <span>Mobile preview</span>
+        </div>
+        <div class="controls">
+            <label class="device-picker">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M5.5 11v2"/></svg>
+                <select aria-label="Landscape screen size">
+                    <option value="667x375">667 × 375</option>
+                    <option value="740x360">740 × 360</option>
+                    <option value="844x390" selected>844 × 390</option>
+                    <option value="932x430">932 × 430</option>
+                </select>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </label>
+            <button id="compare" aria-pressed="false" aria-label="Compare layouts" title="Compare layouts">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="8" height="16" rx="1.5"/><rect x="14" y="4" width="8" height="16" rx="1.5"/></svg>
+                <span>Compare</span>
+            </button>
+            <button id="expand" aria-label="Expand preview" title="Expand preview (F)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></svg>
+            </button>
+        </div>
+    </header>
+    <main>
+        <section id="viewer" aria-label="Layout preview">
+            <div class="stage">
+                <button class="arrow" id="prev" aria-label="Previous layout" title="Previous layout (←)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+                </button>
+                <div class="phone">
+                    <div class="display" id="display"></div>
+                </div>
+                <button class="arrow" id="next" aria-label="Next layout" title="Next layout (→)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+                </button>
+            </div>
+            <nav aria-label="Choose a layout"></nav>
+            <p id="caption" aria-live="polite"></p>
+        </section>
+        <button id="exit" aria-label="Exit expanded preview" title="Exit (Escape)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v6H3m12-6v6h6m-6 12v-6h6M9 21v-6H3"/></svg>
+        </button>
+    </main>
+</body>
+</html>
