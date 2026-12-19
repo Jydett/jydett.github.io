@@ -48,14 +48,25 @@ header {
 .brand { gap: 12px; }
 .brand svg { color: var(--accent); }
 h1 { font-size: 21px; letter-spacing: -.8px; line-height: 1; }
-.brand span {
-    margin-left: 6px;
-    padding-left: 18px;
-    border-left: 1px solid #ffffff24;
-    color: #aaabb2;
-    font-size: 14px;
-    font-weight: 500;
+.screens {
+    display: flex;
+    margin-left: 12px;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 10px;
+    background: #0c0d0f;
+    border: 1px solid var(--line);
 }
+.screens a {
+    padding: 8px 16px;
+    font-weight: 650;
+    font-size: 14px;
+    color: #b0b2b8;
+    border-radius: 7px;
+    text-decoration: none;
+}
+.screens a:hover { color: white; }
+.screens a[aria-current=page] { background: #303827; color: var(--accent); }
 .controls { gap: 10px; font-size: 14px; font-weight: 550; }
 .controls button, .device-picker, #exit {
     border: 1px solid var(--line);
@@ -227,7 +238,9 @@ nav {
 }
 @media (max-width: 760px), (max-height: 540px) {
     :root { --header: 60px; --arrows: 20px; --rail: 140px; }
-    .arrow, .brand span { display: none; }
+    .arrow, .brand h1 { display: none; }
+    .screens { margin: 0; }
+    .screens a { font-size: 13px; padding: 8px 11px; }
     .brand { gap: 8px; }
     .brand svg { width: 25px; }
     h1 { font-size: 18px; }
@@ -251,10 +264,19 @@ nav {
     .comparing .choice { padding: 8px 8px 12px; }
     .comparing .choice .label { margin-top: 9px; }
 }
+@media (max-width: 460px) {
+    .brand > svg, .device-picker svg:first-child { display: none; }
+    .screens a { padding-inline: 8px; }
+    select { padding-left: 8px; padding-right: 28px; }
+    header { padding: 0 8px; }
+}
+@media (max-width: 350px) {
+    .screens a { padding-inline: 5px; }
+    .device-picker svg { display: none; }
+    select { padding-inline: 5px; }
+}
 @media (max-width: 390px) {
     .device-picker svg:first-child, .choice .index { display: none; }
-    select { padding-left: 10px; padding-right: 28px; }
-    header { padding: 0 10px; }
 }
 @media (max-height: 540px) and (orientation: landscape) {
     :root { --header: 48px; --rail: 52px; --arrows: 128px; }

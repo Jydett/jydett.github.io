@@ -1,16 +1,31 @@
-const layouts = [
+const fightLayouts = [
     { id: 'original', name: 'Original', caption: 'The desktop HUD scaled to fit a phone.' },
     { id: 'touch', name: 'Touch layout', caption: 'Larger spells and an End turn button by your right thumb.' },
     { id: 'cards', name: 'Card hand', caption: 'Each card shows the spell name and AP cost.' },
     { id: 'vertical', name: 'Vertical', caption: 'Six spells line the right edge, with coach spells and melee beside them.' },
 ];
 
-const picker = document.querySelector('select');
+const teamLayouts = [
+    { id: 'legacy-team', name: 'Original', caption: 'The desktop Elite dialog fitted to a phone. Reference image only.' },
+    { id: 'lineup', name: 'Lineup', caption: 'Tap a fighter to equip or edit. Tap the team name to switch teams.' },
+    { id: 'tiles', name: 'Grid', caption: 'Two rows leave room to compare spells and equipment across all six fighters.' },
+    { id: 'focus', name: 'Split view', caption: 'Select a fighter on the left to inspect their stats and loadout on the right.' },
+];
+let layouts, renderScreen;
+const picker = document.querySelector('.device-picker select');
 const strip = document.querySelector('nav');
 const viewer = document.querySelector('#viewer');
 const compare = document.querySelector('#compare');
 const display = document.querySelector('#display');
 let active = 0;
+
+// Start touch previews close to 1:1 when expanded, while keeping the manual size picker.
+if (location.hash === '#teams' && matchMedia('(pointer: coarse)').matches) {
+    const width = Math.max(innerWidth, innerHeight);
+    const nearest = [...picker.options].sort((a, b) =>
+        Math.abs(parseInt(a.value) - width) - Math.abs(parseInt(b.value) - width));
+    picker.value = nearest[0].value;
+}
 
 // Keep the HUD in phone CSS pixels even when the viewer is zoomed or showing thumbnails.
 function scaleDisplay(element) {
@@ -44,22 +59,39 @@ function choose(index) {
     const layout = layouts[active];
     if (viewer.classList.contains('comparing')) showComparison(false);
     strip.querySelectorAll('.label').forEach((button, i) => button.setAttribute('aria-pressed', i === active));
-    display.innerHTML = fightScreen(layout.id);
-    display.setAttribute('aria-label', layout.name + ' fight screen');
+    display.innerHTML = renderScreen(layout.id);
+    display.setAttribute('aria-label', layout.name + (layouts === teamLayouts ? ' team builder' : ' fight screen'));
     document.querySelector('#caption').textContent = layout.caption;
     scaleDisplay(display);
 }
 
-layouts.forEach(({ id, name, caption }, i) => {
-    const item = document.createElement('div');
-    item.className = 'choice';
-    item.innerHTML = `
-        <div class="display" inert aria-hidden="true">${fightScreen(id)}</div>
-        <button class="label"><span class="index">0${i + 1}</span>${name}</button>
-        <p>${caption}</p>`;
-    item.querySelector('.label').onclick = () => choose(i);
-    strip.append(item);
-});
+function showScreen() {
+    const teams = location.hash === '#teams';
+    layouts = teams ? teamLayouts : fightLayouts;
+    renderScreen = teams ? teamBuilder.screen : fightScreen;
+    document.body.classList.toggle('team-mode', teams);
+    document.title = (teams ? 'Elite teams' : 'Fight UI') + ' · Mobile preview';
+    for (const link of document.querySelectorAll('.screens a')) {
+        link.setAttribute('aria-current', link.hash === (teams ? '#teams' : '#fights') ? 'page' : 'false');
+    }
+    const comparing = viewer.classList.contains('comparing');
+    strip.querySelectorAll('.display').forEach(element => observer.unobserve(element));
+    strip.replaceChildren();
+    layouts.forEach(({ id, name, caption }, i) => {
+        const item = document.createElement('div');
+        item.className = 'choice';
+        item.innerHTML = `
+            <div class="display" inert aria-hidden="true">${renderScreen(id)}</div>
+            <button class="label"><span class="index">0${i + 1}</span>${name}</button>
+            <p>${caption}</p>`;
+        item.querySelector('.label').onclick = () => choose(i);
+        strip.append(item);
+        observer.observe(item.querySelector('.display'));
+    });
+    choose(teams ? 1 : 0);
+    setSize();
+    if (comparing || matchMedia('(max-width: 570px) and (orientation: portrait)').matches) showComparison(true);
+}
 
 function expand(on) {
     document.body.classList.toggle('expanded', on);
@@ -82,6 +114,10 @@ document.querySelector('#exit').onclick = () => expand(false);
 
 document.addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.target === picker) return;
+    if (!viewer.classList.contains('comparing') && display.querySelector('.team-sheet')) {
+        if (event.key === 'Escape') teamBuilder.back();
+        return;
+    }
     if (event.key === 'Escape') {
         const dismiss = display.querySelector('.coach-overlay .dismiss');
         if (dismiss) dismiss.click();
@@ -97,7 +133,7 @@ document.addEventListener('keydown', event => {
 
 let start;
 display.addEventListener('touchstart', event => {
-    start = event.target.closest('.facing, .coach-overlay') ? null : event.touches[0];
+    start = event.target.closest('.facing, .coach-overlay, .team-sheet') ? null : event.touches[0];
 }, { passive: true });
 display.addEventListener('touchend', event => {
     if (!start) return;
@@ -108,8 +144,16 @@ display.addEventListener('touchend', event => {
     }
 });
 display.addEventListener('pointerdown', startFacingDrag);
-display.addEventListener('click', inspectFight);
-choose(0);
-setSize();
-if (matchMedia('(max-width: 570px) and (orientation: portrait)').matches) showComparison(true);
-document.querySelectorAll('.display').forEach(element => observer.observe(element));
+display.addEventListener('click', event => {
+    if (layouts === teamLayouts) teamBuilder.click(event);
+    else inspectFight(event);
+});
+display.addEventListener('teamchange', () => {
+    strip.querySelectorAll('.display').forEach((element, index) => {
+        element.innerHTML = renderScreen(layouts[index].id);
+        scaleDisplay(element);
+    });
+});
+window.addEventListener('hashchange', showScreen);
+observer.observe(display);
+showScreen();

@@ -8,8 +8,11 @@
     <link rel="stylesheet" href="viewer.css">
     <link rel="stylesheet" href="fight.css">
     <link rel="stylesheet" href="coach.css">
+    <link rel="stylesheet" href="team.css">
     <script defer src="fight.js"></script>
     <script defer src="coach.js"></script>
+    <script defer src="team-data.js"></script>
+    <script defer src="team.js"></script>
     <script defer src="viewer.js"></script>
 </head>
 <body>
@@ -20,8 +23,11 @@
                 <path d="M14 23l10-10 5 5-2 2-1-1-7 7 1 1-2 2-5-5z" fill="#121416"/>
                 <path d="M16 25l9-9 3 3-3 3 4 4 2 1-4 4-1-2-4-4-3 3z"/>
             </svg>
-            <h1>Fight UI</h1>
-            <span>Mobile preview</span>
+            <h1>Arena UI</h1>
+            <div class="screens" role="group" aria-label="Preview screen">
+                <a href="#fights">Fights</a>
+                <a href="#teams">Teams</a>
+            </div>
         </div>
         <div class="controls">
             <label class="device-picker">
